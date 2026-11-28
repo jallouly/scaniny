@@ -1,0 +1,105 @@
+// QR Menu & Ordering System — single-restaurant data model (plan §6)
+// SQLite: JSON columns stored as String, arrays as JSON strings.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// One row only — restaurant profile & branding (config-driven, seeded from .env)
+model Settings {
+  id                 Int     @id @default(1)
+  name               String
+  logoUrl            String?
+  currency           String  @default("TND")
+  timezone           String  @default("Africa/Tunis")
+  defaultLanguage    String  @default("en")
+  supportedLanguages String  @default("en,fr,ar")
+  brandColor         String  @default("#C8902A")
+  acceptingOrders    Boolean @default(true)
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  role         String @default("owner") // owner | manager | waiter | kitchen (later phases)
+  email        String @unique
+  passwordHash String
+  uiLanguage   String @default("en")
+}
+
+model Table {
+  id      Int     @id @default(autoincrement())
+  label   String
+  qrToken String  @unique
+  active  Boolean @default(true)
+  orders  Order[]
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  nameI18n  String // JSON {en, fr, ar} — missing keys fall back to default language
+  sortOrder Int        @default(0)
+  items     MenuItem[]
+}
+
+model MenuItem {
+  id              Int             @id @default(autoincrement())
+  categoryId      Int
+  category        Category        @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  nameI18n        String // JSON {en, fr, ar}
+  descriptionI18n String          @default("{}")
+  price           Float
+  imageUrl        String?
+  available       Boolean         @default(true)
+  tags            String          @default("[]") // JSON array: vegetarian, spicy, popular, new
+  sortOrder       Int             @default(0)
+  modifierGroups  ModifierGroup[]
+  orderItems      OrderItem[]
+}
+
+// Modifiers are Phase 2 UI — schema included now so no migration pain later.
+model ModifierGroup {
+  id       Int              @id @default(autoincrement())
+  itemId   Int
+  item     MenuItem         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  name     String
+  type     String           @default("single") // single | multi
+  required Boolean          @default(false)
+  options  ModifierOption[]
+}
+
+model ModifierOption {
+  id         Int           @id @default(autoincrement())
+  groupId    Int
+  group      ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name       String
+  priceDelta Float         @default(0)
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  tableId      Int
+  table        Table       @relation(fields: [tableId], references: [id])
+  status       String      @default("NEW") // NEW | CONFIRMED | DONE | REJECTED | CANCELLED
+  total        Float
+  customerNote String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  items        OrderItem[]
+}
+
+model OrderItem {
+  id              Int      @id @default(autoincrement())
+  orderId         Int
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId      Int
+  menuItem        MenuItem @relation(fields: [menuItemId], references: [id])
+  quantity        Int      @default(1)
+  unitPrice       Float
+  selectedOptions String   @default("[]") // JSON — snapshot of chosen modifiers
+  note            String?
+}
