@@ -2,7 +2,7 @@
 
 Customers scan the QR code on their table, browse the menu in **English, French or Arabic**, and order from their phone. The order appears instantly on the cashier's screen with a sound alert. No app to install, no account to create.
 
-I designed, built, deployed and operate Scaniny on my own: Next.js app, Docker images, a self-managed Linux server, HTTPS, backups, and the security hardening described below.
+I designed, built and deployed Scaniny on my own: Next.js app, Docker images, a self-managed Linux server, HTTPS, backups, and the security hardening described below.
 
 > **This is a showcase repo.** Scaniny is a product I sell to restaurants, so the full source, deploy scripts and client data stay private. Here you'll find the architecture, the security design, screenshots, and the security-relevant parts of the code in [`code-samples/`](code-samples/).
 
@@ -46,7 +46,7 @@ I audited the app against an 18-point checklist and fixed what it found. Highlig
 Full write-up, including what's still on the roadmap: [docs/security.md](docs/security.md).
 
 ## Status
-Deployed and working end-to-end on my server with a demo restaurant; currently looking for the first restaurant clients.
+Built and tested end-to-end, and ran in production on my own VPS with a demo restaurant (2026). It's currently being moved to new hosting; the next step is the first restaurant clients.
 
 ## Author
 **Mohamed Aziz Jallouli**, Cyber Security Engineering student at Xiamen University Malaysia.
