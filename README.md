@@ -53,3 +53,6 @@ Built and tested end-to-end, and ran in production on my own VPS with a demo res
 [LinkedIn](https://www.linkedin.com/in/mohamed-aziz-jallouli) · [GitHub](https://github.com/jallouly)
 
 *Screenshots are from a local instance with demo data.*
+
+## License
+All rights reserved. Scaniny is a commercial product; this repository is a showcase for portfolio review. See [LICENSE](LICENSE).
